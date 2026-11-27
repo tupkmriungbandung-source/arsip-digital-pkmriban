@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Informasi Arsip Digital</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SweetAlert2 CDN for Alert Modals -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f3ff',
+              100: '#e0e7ff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 1. MENU LOGIN -->
+  <div id="login-section" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-95 p-4 transition-all duration-300">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-md w-full border border-slate-100 transform transition-all">
+      <div class="bg-gradient-to-r from-brand-900 to-brand-700 p-8 text-white text-center relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white opacity-10 rounded-full blur-xl"></div>
+        <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+          <i class="fa-solid fa-box-archive text-3xl text-white"></i>
+        </div>
+        <h2 class="text-2xl font-bold tracking-tight">Arsip Digital System</h2>
+        <p class="text-brand-100 text-xs mt-1">Sistem Informasi Pengelolaan Dokumen & Berkas</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="p-8 space-y-5">
+        <div id="login-alert" class="hidden p-3 rounded-xl bg-red-50 text-red-600 text-xs border border-red-200 flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="login-alert-text">Username atau password salah!</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Username</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <input type="text" id="login-username" required placeholder="Masukkan Username" value="SuperAdmin"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+            <input type="password" id="login-password" required placeholder="Masukkan Password" value="Purna112@"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login-submit"
+          class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/30 transition duration-200 flex items-center justify-center gap-2">
+          <span>Masuk Sistem</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+
+        <div class="text-center text-xs text-slate-400 pt-2 border-t border-slate-100 space-y-0.5">
+          <p class="font-medium text-slate-500">Kredensial Login Akses System:</p>
+          <p class="text-[11px]">1. SuperAdmin: <span class="font-mono text-slate-700 font-semibold">SuperAdmin</span> / <span class="font-mono text-slate-700 font-semibold">Purna112@</span></p>
+          <p class="text-[11px]">2. Operator: <span class="font-mono text-slate-700 font-semibold">Operator</span> / <span class="font-mono text-slate-700 font-semibold">Purna123</span></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APPLICATION CONTENT -->
+  <div id="main-app" class="hidden flex-1 flex flex-col md:flex-row min-h-screen">
+    
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-md" id="sidebar-logo">
+          <i class="fa-solid fa-folder-closed"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-white text-base leading-tight" id="sidebar-app-title">Arsip Digital</h1>
+          <p class="text-xs text-slate-400" id="sidebar-app-subtitle">Purna Management</p>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="p-4 space-y-1.5 flex-1">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard"
+          class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-white bg-brand-600 shadow-md">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button onclick="switchTab('tambah')" id="nav-tambah"
+          class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-circle-plus w-5 text-center"></i>
+          <span>Tambah Arsip Baru</span>
+        </button>
+
+        <button onclick="switchTab('galeri')" id="nav-galeri"
+          class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-images w-5 text-center"></i>
+          <span>Galeri Foto</span>
+        </button>
+
+        <button onclick="switchTab('dokumen')" id="nav-dokumen"
+          class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-file-lines w-5 text-center"></i>
+          <span>Dokumen & Surat</span>
+        </button>
+
+        <!-- Menu Pengaturan (Khusus SuperAdmin) -->
+        <button onclick="switchTab('pengaturan')" id="nav-pengaturan"
+          class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white border-t border-slate-800/80 mt-2 pt-3">
+          <i class="fa-solid fa-gear w-5 text-center text-amber-400"></i>
+          <span class="flex-1 text-left">Pengaturan</span>
+          <span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono">SA</span>
+        </button>
+      </nav>
+
+      <!-- User Info & Logout -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-brand-400 font-bold" id="user-avatar">
+              SA
+            </div>
+            <div class="truncate">
+              <p class="text-xs font-semibold text-white truncate" id="user-display-name">SuperAdmin</p>
+              <p class="text-[10px] text-amber-400 flex items-center gap-1 font-medium" id="user-role-badge">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Super Administrator
+              </p>
+            </div>
+          </div>
+          <button onclick="handleLogout()" title="Keluar" class="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+      
+      <!-- Top Navbar -->
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+        <div>
+          <h2 id="page-title" class="text-xl font-bold text-slate-800">Dashboard Informasi</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500">Ringkasan rekapitulasi data arsip digital terintegrasi</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="refreshData()" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition flex items-center gap-2 text-xs font-medium border border-slate-200">
+            <i class="fa-solid fa-rotate" id="refresh-icon"></i>
+            <span class="hidden sm:inline">Refresh Data</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="p-6 flex-1 overflow-y-auto custom-scrollbar">
+
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Arsip</p>
+                <h3 class="text-2xl font-bold text-slate-800 mt-1" id="stat-total">0</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Keseluruhan Berkas</p>
+              </div>
+              <div class="w-12 h-12 bg-blue-50 text-brand-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-box-archive"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Galeri Foto</p>
+                <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="stat-foto">0</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Berkas Gambar</p>
+              </div>
+              <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-image"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Surat Masuk/Keluar</p>
+                <h3 class="text-2xl font-bold text-amber-600 mt-1" id="stat-surat">0</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Surat Resmi</p>
+              </div>
+              <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-envelope-open-text"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Dokumen Umum</p>
+                <h3 class="text-2xl font-bold text-purple-600 mt-1" id="stat-dokumen">0</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Laporan & Berkas</p>
+              </div>
+              <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-file-contract"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+              <h4 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-brand-600"></i>
+                <span>Persentase Kategori Arsip</span>
+              </h4>
+              <div class="relative h-64 flex items-center justify-center">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-2">
+              <h4 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-brand-600"></i>
+                <span>Aktivitas Penginputan Arsip Baru</span>
+              </h4>
+              <div class="relative h-64">
+                <canvas id="timelineChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
+                <span>Arsip Terbaru Ditambahkan</span>
+              </h4>
+              <button onclick="switchTab('dokumen')" class="text-xs text-brand-600 font-semibold hover:underline">Lihat Semua Arsip &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                  <tr>
+                    <th class="p-3.5 pl-5">No. Arsip</th>
+                    <th class="p-3.5">Nama Dokumen</th>
+                    <th class="p-3.5">Kategori</th>
+                    <th class="p-3.5">Tanggal</th>
+                    <th class="p-3.5 pr-5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-table-body" class="divide-y divide-slate-100">
+                  <!-- Dynamic Row -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TAMBAH ARSIP -->
+        <section id="view-tambah" class="hidden max-w-3xl mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+            <div class="mb-6 pb-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800">Form Input Arsip Digital</h3>
+                <p class="text-xs text-slate-500 mt-1">Isi formulir di bawah ini secara mendetail untuk menyimpan arsip baru.</p>
+              </div>
+              <span id="auto-no-arsip-badge" class="px-3 py-1.5 bg-brand-50 text-brand-700 border border-brand-200 rounded-xl font-mono text-xs font-bold">
+                ARS/OTOMATIS
+              </span>
+            </div>
+
+            <form id="form-tambah-arsip" onsubmit="handleFormSubmit(event)" class="space-y-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Kategori Arsip <span class="text-red-500">*</span></label>
+                  <select id="inp-kategori" required onchange="handleCategoryChange()"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="Foto">Foto / Berkas Gambar</option>
+                    <option value="Dokumen">Dokumen Umum</option>
+                    <option value="Surat Masuk">Surat Masuk</option>
+                    <option value="Surat Keluar">Surat Keluar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama / Judul Dokumen <span class="text-red-500">*</span></label>
+                  <input type="text" id="inp-nama" required placeholder="Contoh: SK Pengangkatan Pengurus 2026"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nomor Surat / Referensi</label>
+                  <input type="text" id="inp-nomor-surat" placeholder="Contoh: 005/SK/PURNA/2026"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Tanggal Dokumen <span class="text-red-500">*</span></label>
+                  <input type="date" id="inp-tanggal" required
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Pengirim / Instansi / Penerima</label>
+                  <input type="text" id="inp-pengirim" placeholder="Contoh: Dinas Perpustakaan dan Kearsipan"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Keterangan / Ringkasan Isi</label>
+                  <textarea id="inp-keterangan" rows="3" placeholder="Tambahkan catatan ringkas dokumen di sini..."
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"></textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Unggah File / Link URL Berkas</label>
+                  <div class="space-y-3">
+                    <input type="file" id="inp-file" onchange="previewSelectedFile(event)"
+                      class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 transition cursor-pointer">
+                    
+                    <div class="text-center text-xs text-slate-400 font-medium">-- ATAU MASUKKAN URL DIREK --</div>
+
+                    <input type="url" id="inp-url" placeholder="https://domain.com/link-dokumen.pdf"
+                      class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                  </div>
+                  
+                  <div id="file-preview-box" class="hidden mt-3 p-3 bg-slate-100 rounded-xl border border-slate-200 flex items-center gap-3">
+                    <div id="preview-icon" class="w-10 h-10 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center font-bold">
+                      <i class="fa-solid fa-file"></i>
+                    </div>
+                    <div class="truncate text-xs">
+                      <p id="preview-filename" class="font-semibold text-slate-700 truncate">file.pdf</p>
+                      <p id="preview-filesize" class="text-slate-400">0 KB</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                <button type="button" onclick="resetTambahForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-100 transition">
+                  Reset Form
+                </button>
+                <button type="submit" id="btn-save-arsip" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md shadow-brand-500/20 transition flex items-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  <span>Simpan Arsip</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW: GALERI FOTO -->
+        <section id="view-galeri" class="hidden space-y-5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="relative w-full sm:w-72">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              </span>
+              <input type="text" id="galeri-search" oninput="renderGaleri()" placeholder="Cari foto arsip..."
+                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="text-xs text-slate-500">
+              Menampilkan <span id="galeri-count" class="font-bold text-slate-800">0</span> Foto Arsip
+            </div>
+          </div>
+
+          <div id="galeri-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <!-- Dynamic Photo Cards -->
+          </div>
+        </section>
+
+        <!-- VIEW: DOKUMEN DAN SURAT -->
+        <section id="view-dokumen" class="hidden space-y-5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+              <div class="relative w-full sm:w-72">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                  <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </span>
+                <input type="text" id="dokumen-search" oninput="renderDokumen()" placeholder="Cari nama, no arsip, atau nomor surat..."
+                  class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+
+              <select id="dokumen-filter-kategori" onchange="renderDokumen()" class="w-full sm:w-48 py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Dokumen">Dokumen Umum</option>
+                <option value="Surat Masuk">Surat Masuk</option>
+                <option value="Surat Keluar">Surat Keluar</option>
+                <option value="Foto">Foto / Gambar</option>
+              </select>
+            </div>
+
+            <div class="text-xs text-slate-500 self-end md:self-center">
+              Total Berkas: <span id="dokumen-count" class="font-bold text-slate-800">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="p-3.5 pl-5">No. Arsip</th>
+                    <th class="p-3.5">Nama Dokumen</th>
+                    <th class="p-3.5">Kategori</th>
+                    <th class="p-3.5">No. Surat / Ref</th>
+                    <th class="p-3.5">Tanggal</th>
+                    <th class="p-3.5">Pengirim / Penerima</th>
+                    <th class="p-3.5 text-center">Berkas</th>
+                    <th class="p-3.5 pr-5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dokumen-table-body" class="divide-y divide-slate-100">
+                  <!-- Dynamic Rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PENGATURAN (KHUSUS SUPERADMIN) -->
+        <section id="view-pengaturan" class="hidden space-y-6">
+          <div class="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap gap-2">
+            <button onclick="switchSettingsSubtab('user')" id="btn-subtab-user"
+              class="subtab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-brand-600 text-white shadow-sm">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>Pengaturan User</span>
+            </button>
+            <button onclick="switchSettingsSubtab('database')" id="btn-subtab-database"
+              class="subtab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+              <i class="fa-solid fa-database"></i>
+              <span>Pengaturan Database</span>
+            </button>
+            <button onclick="switchSettingsSubtab('ui')" id="btn-subtab-ui"
+              class="subtab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+              <i class="fa-solid fa-palette"></i>
+              <span>User Interface (UI)</span>
+            </button>
+          </div>
+
+          <!-- SUBTAB 1: PENGATURAN USER -->
+          <div id="subtab-user" class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm">Manajemen Pengguna System</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola hak akses pengguna (SuperAdmin dan Operator Staff).</p>
+              </div>
+              <button onclick="openModalUser()" class="w-full sm:w-auto px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-md flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Tambah User Baru</span>
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                  <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th class="p-3.5 pl-5">ID User</th>
+                      <th class="p-3.5">Username</th>
+                      <th class="p-3.5">Nama Lengkap</th>
+                      <th class="p-3.5">Role Access</th>
+                      <th class="p-3.5">Status</th>
+                      <th class="p-3.5 pr-5 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="user-table-body" class="divide-y divide-slate-100">
+                    <!-- Dynamic Users Row -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: PENGATURAN DATABASE -->
+          <div id="subtab-database" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-xs font-medium text-slate-500 uppercase">Spreadsheet Master</p>
+                <h4 class="text-lg font-bold text-slate-800 mt-1 truncate" id="db-stat-name">Google Sheets</h4>
+                <p class="text-[11px] text-emerald-600 mt-1 flex items-center gap-1">
+                  <i class="fa-solid fa-circle-check"></i> Terhubung Terpusat
+                </p>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-xs font-medium text-slate-500 uppercase">Total Baris Arsip</p>
+                <h4 class="text-2xl font-bold text-brand-600 mt-1" id="db-stat-archives">0</h4>
+                <p class="text-[11px] text-slate-400 mt-1">Sesuai data sheet Data_Arsip</p>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-xs font-medium text-slate-500 uppercase">Total Pengguna</p>
+                <h4 class="text-2xl font-bold text-purple-600 mt-1" id="db-stat-users">0</h4>
+                <p class="text-[11px] text-slate-400 mt-1">Tergabung dalam Data_User</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+              <h4 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-brand-600"></i>
+                <span>Pemeliharaan & Aksi Database</span>
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a id="btn-open-spreadsheet" href="#" target="_blank" class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition text-left flex items-start gap-3">
+                  <i class="fa-solid fa-file-excel text-emerald-600 text-2xl mt-1"></i>
+                  <div>
+                    <h5 class="font-semibold text-xs text-slate-800">Buka Spreadsheet Target</h5>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Akses langsung Google Sheet database di tab baru.</p>
+                  </div>
+                </a>
+
+                <button onclick="exportDataJSON()" class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition text-left flex items-start gap-3">
+                  <i class="fa-solid fa-download text-brand-600 text-2xl mt-1"></i>
+                  <div>
+                    <h5 class="font-semibold text-xs text-slate-800">Backup Data (JSON)</h5>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Unduh cadangan data arsip langsung ke file komputer.</p>
+                  </div>
+                </button>
+
+                <button onclick="triggerSetupDatabase()" class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition text-left flex items-start gap-3">
+                  <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-2xl mt-1"></i>
+                  <div>
+                    <h5 class="font-semibold text-xs text-slate-800">Otomatisasi Setup Header</h5>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Jalankan verifikasi ulang struktur tabel & header.</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: PENGATURAN USER INTERFACE (UI BRANDING) -->
+          <div id="subtab-ui" class="hidden max-w-2xl">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+              <div class="pb-3 border-b border-slate-100">
+                <h4 class="font-bold text-slate-800 text-sm">Pengaturan Kustomisasi Tampilan (Branding UI)</h4>
+                <p class="text-xs text-slate-500 mt-1">Ubah nama aplikasi, slogan, dan penyesuaian teks header secara fleksibel.</p>
+              </div>
+
+              <form onsubmit="handleSaveUISettings(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama Aplikasi System</label>
+                  <input type="text" id="ui-app-name" required placeholder="Contoh: Sistem Informasi Arsip Digital"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Slogan / Subtitle Sidebar</label>
+                  <input type="text" id="ui-app-subtitle" required placeholder="Contoh: Purna Management System"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Judul Header Dashboard</label>
+                  <input type="text" id="ui-header-title" required placeholder="Contoh: Dashboard Informasi Utama"
+                    class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                  <button type="submit" id="btn-save-ui" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Simpan Pengaturan UI</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DETAIL ARSIP -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-100">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-brand-400"></i>
+          <span>Detail Informasi Arsip</span>
+        </h3>
+        <button onclick="closeModalDetail()" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+        <div id="detail-preview-box" class="hidden w-full h-56 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+          <img id="detail-img-preview" src="" alt="Preview" class="max-h-full object-contain">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-xs">
+          <div>
+            <p class="text-slate-400 font-medium">Nomor Arsip</p>
+            <p id="detail-no-arsip" class="font-mono font-bold text-brand-600 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-slate-400 font-medium">Kategori</p>
+            <p id="detail-kategori" class="font-semibold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="col-span-2">
+            <p class="text-slate-400 font-medium">Nama Dokumen</p>
+            <p id="detail-nama" class="font-bold text-slate-800 text-sm mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-slate-400 font-medium">Nomor Surat/Ref</p>
+            <p id="detail-nomor-surat" class="font-semibold text-slate-700 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-slate-400 font-medium">Tanggal Dokumen</p>
+            <p id="detail-tanggal" class="font-semibold text-slate-700 mt-0.5">-</p>
+          </div>
+          <div class="col-span-2">
+            <p class="text-slate-400 font-medium">Pengirim / Penerima</p>
+            <p id="detail-pengirim" class="font-semibold text-slate-700 mt-0.5">-</p>
+          </div>
+          <div class="col-span-2">
+            <p class="text-slate-400 font-medium">Keterangan / Ringkasan</p>
+            <p id="detail-keterangan" class="text-slate-600 mt-0.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">-</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <a id="detail-file-btn" href="#" target="_blank" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Buka / Unduh Berkas</span>
+          </a>
+          <button onclick="closeModalDetail()" class="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-medium transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL USER FORM (TAMBAH USER) -->
+  <div id="modal-user" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="modal-user-title">Tambah User Pengguna Baru</h3>
+        <button onclick="closeModalUser()" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-user" onsubmit="handleUserFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="user-inp-id">
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username <span class="text-red-500">*</span></label>
+          <input type="text" id="user-inp-username" required placeholder="Masukkan Username"
+            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password <span class="text-red-500">*</span></label>
+          <input type="password" id="user-inp-password" required placeholder="Masukkan Password"
+            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+          <input type="text" id="user-inp-nama" required placeholder="Contoh: Staff Kearsipan"
+            class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Role Akses <span class="text-red-500">*</span></label>
+          <select id="user-inp-role" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+            <option value="User">User / Operator (Akses Input & View)</option>
+            <option value="SuperAdmin">SuperAdmin (Full Access & Settings)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status Akun</label>
+          <select id="user-inp-status" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+            <option value="Aktif">Aktif</option>
+            <option value="Non-Aktif">Non-Aktif</option>
+          </select>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModalUser()" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-medium">Batal</button>
+          <button type="submit" id="btn-submit-user" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Global Application Context State
+    let appState = {
+      user: null,
+      currentTab: 'dashboard',
+      settingsSubtab: 'user',
+      archives: [],
+      usersList: [],
+      appSettings: {
+        appName: 'Sistem Informasi Arsip Digital',
+        appSubtitle: 'Purna Management',
+        headerTitle: 'Dashboard Informasi'
+      },
+      charts: {},
+      selectedFileBase64: null,
+      selectedFileName: '',
+      selectedFileMime: ''
+    };
+
+    const MOCK_USERS = [
+      { id: 'USR-1001', username: 'SuperAdmin', password: 'Purna112@', namaLengkap: 'Super Administrator', role: 'SuperAdmin', status: 'Aktif' },
+      { id: 'USR-1002', username: 'Operator', password: 'Purna123', namaLengkap: 'Operator Staff Arsip', role: 'User', status: 'Aktif' }
+    ];
+
+    function showLoginAlert(msg) {
+      const alertBox = document.getElementById('login-alert');
+      document.getElementById('login-alert-text').innerText = msg;
+      alertBox.classList.remove('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const u = document.getElementById('login-username').value;
+      const p = document.getElementById('login-password').value;
+      const btn = document.getElementById('btn-login-submit');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Memverifikasi...</span>`;
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>Masuk Sistem</span><i class="fa-solid fa-arrow-right text-xs"></i>`;
+            if (res.success) {
+              appState.user = res.user;
+              showMainApp();
+            } else {
+              showLoginAlert(res.message);
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>Masuk Sistem</span><i class="fa-solid fa-arrow-right text-xs"></i>`;
+            showLoginAlert("Error koneksi: " + err.toString());
+          })
+          .loginUser(u, p);
+      } else {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = `<span>Masuk Sistem</span><i class="fa-solid fa-arrow-right text-xs"></i>`;
+          if (u === "SuperAdmin" && p === "Purna112@") {
+            appState.user = { id: "USR-1001", username: "SuperAdmin", namaLengkap: "Super Administrator", role: "SuperAdmin" };
+            showMainApp();
+          } else if (u === "Operator" && p === "Purna123") {
+            appState.user = { id: "USR-1002", username: "Operator", namaLengkap: "Operator Staff Arsip", role: "User" };
+            showMainApp();
+          } else {
+            showLoginAlert("Username atau Password yang Anda masukkan salah!");
+          }
+        }, 500);
+      }
+    }
+
+    function showMainApp() {
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('user-display-name').innerText = appState.user.namaLengkap || appState.user.username;
+      
+      const roleBadge = document.getElementById('user-role-badge');
+      const navPengaturan = document.getElementById('nav-pengaturan');
+
+      if (appState.user.role === 'SuperAdmin') {
+        roleBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Super Administrator`;
+        roleBadge.className = "text-[10px] text-amber-400 flex items-center gap-1 font-medium";
+        if (navPengaturan) navPengaturan.classList.remove('hidden');
+      } else {
+        roleBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span> Operator Staff`;
+        roleBadge.className = "text-[10px] text-blue-400 flex items-center gap-1 font-medium";
+        if (navPengaturan) navPengaturan.classList.add('hidden');
+      }
+
+      refreshData();
+      loadAppSettings();
+    }
+
+    function handleLogout() {
+      appState.user = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-section').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'pengaturan' && appState.user.role !== 'SuperAdmin') {
+        Swal.fire('Akses Ditolak', 'Menu Pengaturan hanya dapat diakses oleh SuperAdmin.', 'warning');
+        return;
+      }
+
+      appState.currentTab = tabName;
+
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-tambah').classList.add('hidden');
+      document.getElementById('view-galeri').classList.add('hidden');
+      document.getElementById('view-dokumen').classList.add('hidden');
+      document.getElementById('view-pengaturan').classList.add('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+        btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+      });
+
+      const targetNav = document.getElementById(`nav-${tabName}`);
+      if (targetNav) {
+        targetNav.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+        targetNav.classList.remove('hover:bg-slate-800', 'hover:text-white');
+      }
+
+      const titles = {
+        dashboard: ['Dashboard Informasi', 'Ringkasan rekapitulasi data arsip digital terintegrasi'],
+        tambah: ['Tambah Arsip Baru', 'Unggah dan catat arsip dokumen/foto baru ke dalam sistem'],
+        galeri: ['Galeri Foto Arsip', 'Daftar dokumentasi arsip gambar dan foto kegiatan'],
+        dokumen: ['Dokumen & Surat', 'Manajemen berkas dokumen, surat masuk, dan surat keluar'],
+        pengaturan: ['Pengaturan System', 'Kelola pengguna, antarmuka branding, dan pemeliharaan database']
+      };
+
+      document.getElementById('page-title').innerText = titles[tabName][0];
+      document.getElementById('page-subtitle').innerText = titles[tabName][1];
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'tambah') updateAutoNoArsipPreview();
+      if (tabName === 'pengaturan') {
+        switchSettingsSubtab('user');
+        loadUsersData();
+        loadDatabaseStats();
+      }
+    }
+
+    function refreshData() {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) icon.classList.add('animate-spin');
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(archives) {
+            if (icon) icon.classList.remove('animate-spin');
+            appState.archives = archives || [];
+            renderDashboard();
+            renderGaleri();
+            renderDokumen();
+          })
+          .withFailureHandler(function(err) {
+            if (icon) icon.classList.remove('animate-spin');
+            console.error("Gagal mengambil arsip: ", err);
+          })
+          .getAllArchives();
+      } else {
+        setTimeout(() => {
+          if (icon) icon.classList.remove('animate-spin');
+          if (!appState.archives || appState.archives.length === 0) {
+            appState.archives = [
+              {
+                id: 'ID-1001',
+                noArsip: 'ARS/202610/001',
+                namaDokumen: 'Dokumen Pendirian Organisasi Purna',
+                kategori: 'Dokumen',
+                nomorSurat: '001/SK/PURNA/2026',
+                tanggalDokumen: '2026-01-15',
+                pengirimPenerima: 'Sekretariat Utama',
+                keterangan: 'Berkas legalitas resmi pembentukan lembaga.',
+                tipeFile: 'pdf',
+                fileUrl: 'https://www.w3.org/W3C/History/19920320-hypertext-spec.html',
+                created_at: new Date().toISOString()
+              },
+              {
+                id: 'ID-1002',
+                noArsip: 'ARS/202610/002',
+                namaDokumen: 'Foto Kegiatan Rapat Kerja Anggota',
+                kategori: 'Foto',
+                nomorSurat: 'FOTO-001/2026',
+                tanggalDokumen: '2026-02-10',
+                pengirimPenerima: 'Humas & Dokumentasi',
+                keterangan: 'Dokumentasi foto serah terima jabatan pengurus.',
+                tipeFile: 'image',
+                fileUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600',
+                created_at: new Date().toISOString()
+              }
+            ];
+          }
+          renderDashboard();
+          renderGaleri();
+          renderDokumen();
+        }, 300);
+      }
+    }
+
+    function renderDashboard() {
+      const archives = appState.archives || [];
+      const total = archives.length;
+      const foto = archives.filter(a => a.kategori === 'Foto').length;
+      const surat = archives.filter(a => a.kategori === 'Surat Masuk' || a.kategori === 'Surat Keluar').length;
+      const dokumen = archives.filter(a => a.kategori === 'Dokumen').length;
+
+      document.getElementById('stat-total').innerText = total;
+      document.getElementById('stat-foto').innerText = foto;
+      document.getElementById('stat-surat').innerText = surat;
+      document.getElementById('stat-dokumen').innerText = dokumen;
+
+      // Recent Table
+      const recentTbody = document.getElementById('recent-table-body');
+      recentTbody.innerHTML = '';
+
+      if (archives.length === 0) {
+        recentTbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data arsip.</td></tr>`;
+      } else {
+        archives.slice(0, 5).forEach(item => {
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
+          tr.innerHTML = `
+            <td class="p-3.5 pl-5 font-mono text-brand-600 font-semibold">${item.noArsip}</td>
+            <td class="p-3.5 font-medium text-slate-800">${item.namaDokumen}</td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${item.kategori}</span></td>
+            <td class="p-3.5 text-slate-500">${item.tanggalDokumen || '-'}</td>
+            <td class="p-3.5 pr-5 text-right">
+              <button onclick="openModalDetail('${item.id}')" class="text-brand-600 hover:text-brand-800 font-semibold text-xs">
+                Detail &rarr;
+              </button>
+            </td>
+          `;
+          recentTbody.appendChild(tr);
+        });
+      }
+
+      // Charts
+      renderCharts(foto, surat, dokumen);
+    }
+
+    function renderCharts(foto, surat, dokumen) {
+      if (appState.charts.category) appState.charts.category.destroy();
+      if (appState.charts.timeline) appState.charts.timeline.destroy();
+
+      const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+      appState.charts.category = new Chart(ctxCategory, {
+        type: 'doughnut',
+        data: {
+          labels: ['Foto', 'Surat Resmi', 'Dokumen Umum'],
+          datasets: [{
+            data: [foto, surat, dokumen],
+            backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+      appState.charts.timeline = new Chart(ctxTimeline, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'],
+          datasets: [{
+            label: 'Jumlah Arsip',
+            data: [2, 4, 3, 5, 1, 6, 2, 4, 8, 3, 5, 2],
+            backgroundColor: '#3b82f6',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderGaleri() {
+      const grid = document.getElementById('galeri-grid');
+      const search = document.getElementById('galeri-search').value.toLowerCase();
+      grid.innerHTML = '';
+
+      const photos = (appState.archives || []).filter(a => 
+        a.kategori === 'Foto' && 
+        (a.namaDokumen.toLowerCase().includes(search) || a.noArsip.toLowerCase().includes(search))
+      );
+
+      document.getElementById('galeri-count').innerText = photos.length;
+
+      if (photos.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400">Tidak ada berkas foto ditemukan.</div>`;
+        return;
+      }
+
+      photos.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col group cursor-pointer";
+        card.onclick = () => openModalDetail(item.id);
+
+        const imgUrl = item.fileUrl && item.fileUrl.startsWith('http') ? item.fileUrl : 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600';
+
+        card.innerHTML = `
+          <div class="h-44 bg-slate-100 overflow-hidden relative">
+            <img src="${imgUrl}" alt="${item.namaDokumen}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            <span class="absolute top-3 right-3 px-2 py-1 bg-slate-900/70 text-white backdrop-blur-md rounded-lg font-mono text-[10px]">
+              ${item.noArsip}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h5 class="font-bold text-slate-800 text-xs truncate">${item.namaDokumen}</h5>
+              <p class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                <i class="fa-regular fa-calendar"></i> ${item.tanggalDokumen || '-'}
+              </p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2 line-clamp-2">${item.keterangan || '-'}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDokumen() {
+      const tbody = document.getElementById('dokumen-table-body');
+      const search = document.getElementById('dokumen-search').value.toLowerCase();
+      const catFilter = document.getElementById('dokumen-filter-kategori').value;
+
+      tbody.innerHTML = '';
+
+      let list = appState.archives || [];
+      if (catFilter !== 'ALL') {
+        list = list.filter(a => a.kategori === catFilter);
+      }
+
+      list = list.filter(a => 
+        a.namaDokumen.toLowerCase().includes(search) || 
+        a.noArsip.toLowerCase().includes(search) ||
+        (a.nomorSurat && a.nomorSurat.toLowerCase().includes(search)) ||
+        (a.pengirimPenerima && a.pengirimPenerima.toLowerCase().includes(search))
+      );
+
+      document.getElementById('dokumen-count').innerText = list.length;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">Tidak ada arsip sesuai kriteria pencarian.</td></tr>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
+
+        let catBadge = `<span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10px] font-bold">${item.kategori}</span>`;
+        if (item.kategori === 'Foto') catBadge = `<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[10px] font-bold">Foto</span>`;
+        if (item.kategori.includes('Surat')) catBadge = `<span class="px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-[10px] font-bold">${item.kategori}</span>`;
+
+        const fileLink = item.fileUrl && item.fileUrl !== '#' 
+          ? `<a href="${item.fileUrl}" target="_blank" class="p-1.5 bg-brand-50 text-brand-600 hover:bg-brand-100 rounded-lg text-xs font-semibold inline-flex items-center gap-1"><i class="fa-solid fa-file-arrow-down"></i> Lihat</a>`
+          : `<span class="text-slate-400 italic text-[11px]">Tidak ada</span>`;
+
+        tr.innerHTML = `
+          <td class="p-3.5 pl-5 font-mono text-brand-600 font-bold">${item.noArsip}</td>
+          <td class="p-3.5 font-bold text-slate-800">${item.namaDokumen}</td>
+          <td class="p-3.5">${catBadge}</td>
+          <td class="p-3.5 font-mono text-slate-600">${item.nomorSurat || '-'}</td>
+          <td class="p-3.5 text-slate-500">${item.tanggalDokumen || '-'}</td>
+          <td class="p-3.5 text-slate-700">${item.pengirimPenerima || '-'}</td>
+          <td class="p-3.5 text-center">${fileLink}</td>
+          <td class="p-3.5 pr-5 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="openModalDetail('${item.id}')" title="Detail" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs transition">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button onclick="confirmDeleteArchive('${item.id}', '${item.noArsip}')" title="Hapus" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openModalDetail(uniqueId) {
+      const item = (appState.archives || []).find(a => a.id === uniqueId);
+      if (!item) return;
+
+      document.getElementById('detail-no-arsip').innerText = item.noArsip;
+      document.getElementById('detail-kategori').innerText = item.kategori;
+      document.getElementById('detail-nama').innerText = item.namaDokumen;
+      document.getElementById('detail-nomor-surat').innerText = item.nomorSurat || '-';
+      document.getElementById('detail-tanggal').innerText = item.tanggalDokumen || '-';
+      document.getElementById('detail-pengirim').innerText = item.pengirimPenerima || '-';
+      document.getElementById('detail-keterangan').innerText = item.keterangan || '-';
+
+      const previewBox = document.getElementById('detail-preview-box');
+      const previewImg = document.getElementById('detail-img-preview');
+
+      if (item.kategori === 'Foto' && item.fileUrl && item.fileUrl.startsWith('http')) {
+        previewImg.src = item.fileUrl;
+        previewBox.classList.remove('hidden');
+      } else {
+        previewBox.classList.add('hidden');
+      }
+
+      const fileBtn = document.getElementById('detail-file-btn');
+      if (item.fileUrl && item.fileUrl !== '#') {
+        fileBtn.href = item.fileUrl;
+        fileBtn.classList.remove('hidden');
+      } else {
+        fileBtn.classList.add('hidden');
+      }
+
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+
+    function closeModalDetail() {
+      document.getElementById('modal-detail').classList.add('hidden');
+    }
+
+    function confirmDeleteArchive(uniqueId, noArsip) {
+      Swal.fire({
+        title: `Hapus Arsip ${noArsip}?`,
+        text: "Data yang dihapus tidak dapat dikembalikan.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        confirmButtonText: 'Ya, Hapus'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(function(res) {
+                if (res.success) {
+                  Swal.fire('Terhapus', res.message, 'success');
+                  refreshData();
+                } else {
+                  Swal.fire('Gagal', res.message, 'error');
+                }
+              })
+              .deleteArchive(uniqueId);
+          } else {
+            appState.archives = appState.archives.filter(a => a.id !== uniqueId);
+            Swal.fire('Terhapus', 'Arsip berhasil dihapus.', 'success');
+            refreshData();
+          }
+        }
+      });
+    }
+
+    function handleCategoryChange() {
+      const cat = document.getElementById('inp-kategori').value;
+      if (cat === 'Foto') {
+        document.getElementById('inp-nomor-surat').placeholder = "Contoh: FOTO-001/2026";
+      } else {
+        document.getElementById('inp-nomor-surat').placeholder = "Contoh: 005/SK/PURNA/2026";
+      }
+    }
+
+    function previewSelectedFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      appState.selectedFileName = file.name;
+      appState.selectedFileMime = file.type;
+
+      document.getElementById('preview-filename').innerText = file.name;
+      document.getElementById('preview-filesize').innerText = (file.size / 1024).toFixed(1) + ' KB';
+      document.getElementById('file-preview-box').classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.selectedFileBase64 = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetTambahForm() {
+      document.getElementById('form-tambah-arsip').reset();
+      document.getElementById('file-preview-box').classList.add('hidden');
+      appState.selectedFileBase64 = null;
+      appState.selectedFileName = '';
+      appState.selectedFileMime = '';
+    }
+
+    function updateAutoNoArsipPreview() {
+      const count = (appState.archives || []).length + 1;
+      const now = new Date();
+      const month = ("0" + (now.getMonth() + 1)).slice(-2);
+      const code = `ARS/${now.getFullYear()}${month}/${("000" + count).slice(-3)}`;
+      document.getElementById('auto-no-arsip-badge').innerText = code;
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-save-arsip');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Menyimpan...</span>`;
+
+      const payload = {
+        kategori: document.getElementById('inp-kategori').value,
+        namaDokumen: document.getElementById('inp-nama').value.trim(),
+        nomorSurat: document.getElementById('inp-nomor-surat').value.trim(),
+        tanggalDokumen: document.getElementById('inp-tanggal').value,
+        pengirimPenerima: document.getElementById('inp-pengirim').value.trim(),
+        keterangan: document.getElementById('inp-keterangan').value.trim(),
+        fileUrl: document.getElementById('inp-url').value.trim(),
+        fileBase64: appState.selectedFileBase64,
+        fileName: appState.selectedFileName,
+        mimeType: appState.selectedFileMime,
+        tipeFile: document.getElementById('inp-kategori').value === 'Foto' ? 'image' : 'pdf'
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Simpan Arsip</span>`;
+            if (res.success) {
+              Swal.fire('Tersimpan', res.message, 'success');
+              resetTambahForm();
+              switchTab('dokumen');
+              refreshData();
+            } else {
+              Swal.fire('Gagal', res.message, 'error');
+            }
+          })
+          .addArchive(payload);
+      } else {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Simpan Arsip</span>`;
+          const count = (appState.archives || []).length + 1;
+          const newArchive = {
+            id: 'ID-' + new Date().getTime(),
+            noArsip: `ARS/202610/${("000" + count).slice(-3)}`,
+            ...payload,
+            fileUrl: payload.fileUrl || 'https://via.placeholder.com/600x400',
+            created_at: new Date().toISOString()
+          };
+          appState.archives.unshift(newArchive);
+          Swal.fire('Tersimpan', `Arsip berhasil disimpan dengan Nomor: ${newArchive.noArsip}`, 'success');
+          resetTambahForm();
+          switchTab('dokumen');
+          refreshData();
+        }, 500);
+      }
+    }
+
+    function switchSettingsSubtab(sub) {
+      appState.settingsSubtab = sub;
+      document.getElementById('subtab-user').classList.add('hidden');
+      document.getElementById('subtab-database').classList.add('hidden');
+      document.getElementById('subtab-ui').classList.add('hidden');
+
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+
+      document.getElementById(`subtab-${sub}`).classList.remove('hidden');
+      const targetBtn = document.getElementById(`btn-subtab-${sub}`);
+      if (targetBtn) {
+        targetBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+        targetBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+    }
+
+    function loadUsersData() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(users) {
+            appState.usersList = users;
+            renderUsersTable();
+          })
+          .getAllUsers();
+      } else {
+        appState.usersList = [...MOCK_USERS];
+        renderUsersTable();
+      }
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('user-table-body');
+      tbody.innerHTML = '';
+
+      if (appState.usersList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data user.</td></tr>`;
+        return;
+      }
+
+      appState.usersList.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
+        
+        const roleBadge = u.role === 'SuperAdmin' 
+          ? `<span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-md">SUPERADMIN</span>`
+          : `<span class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold rounded-md">USER / OPERATOR</span>`;
+
+        const statusBadge = u.status === 'Aktif'
+          ? `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Aktif</span>`
+          : `<span class="text-slate-400 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Non-Aktif</span>`;
+
+        tr.innerHTML = `
+          <td class="p-3.5 pl-5 font-mono text-slate-500">${u.id}</td>
+          <td class="p-3.5 font-bold text-slate-800">${u.username}</td>
+          <td class="p-3.5 text-slate-700">${u.namaLengkap}</td>
+          <td class="p-3.5">${roleBadge}</td>
+          <td class="p-3.5">${statusBadge}</td>
+          <td class="p-3.5 pr-5 text-center">
+            ${u.username === 'SuperAdmin' ? '<span class="text-[10px] text-slate-400 italic">Utama</span>' : `
+              <button onclick="confirmDeleteUser('${u.id}', '${u.username}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            `}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openModalUser() {
+      document.getElementById('form-user').reset();
+      document.getElementById('user-inp-id').value = '';
+      document.getElementById('modal-user-title').innerText = "Tambah User Pengguna Baru";
+      document.getElementById('modal-user').classList.remove('hidden');
+    }
+
+    function closeModalUser() {
+      document.getElementById('modal-user').classList.add('hidden');
+    }
+
+    function handleUserFormSubmit(event) {
+      event.preventDefault();
+      const payload = {
+        username: document.getElementById('user-inp-username').value.trim(),
+        password: document.getElementById('user-inp-password').value.trim(),
+        namaLengkap: document.getElementById('user-inp-nama').value.trim(),
+        role: document.getElementById('user-inp-role').value,
+        status: document.getElementById('user-inp-status').value
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.success) {
+              Swal.fire('Berhasil', res.message, 'success');
+              closeModalUser();
+              loadUsersData();
+            } else {
+              Swal.fire('Gagal', res.message, 'error');
+            }
+          })
+          .addUser(payload);
+      } else {
+        const newU = { id: 'USR-' + (appState.usersList.length + 1001), ...payload };
+        appState.usersList.push(newU);
+        Swal.fire('Berhasil', 'User baru berhasil ditambahkan', 'success');
+        closeModalUser();
+        renderUsersTable();
+      }
+    }
+
+    function confirmDeleteUser(userId, username) {
+      Swal.fire({
+        title: `Hapus User ${username}?`,
+        text: "Pengguna ini tidak akan dapat login lagi.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        confirmButtonText: 'Ya, Hapus'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(function(res) {
+                if (res.success) {
+                  Swal.fire('Terhapus', res.message, 'success');
+                  loadUsersData();
+                } else {
+                  Swal.fire('Gagal', res.message, 'error');
+                }
+              })
+              .deleteUser(userId);
+          } else {
+            appState.usersList = appState.usersList.filter(u => u.id !== userId);
+            Swal.fire('Terhapus', 'User berhasil dihapus.', 'success');
+            renderUsersTable();
+          }
+        }
+      });
+    }
+
+    function loadDatabaseStats() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(stats) {
+            document.getElementById('db-stat-name').innerText = stats.spreadsheetName;
+            document.getElementById('db-stat-archives').innerText = stats.totalArchives;
+            document.getElementById('db-stat-users').innerText = stats.totalUsers;
+            document.getElementById('btn-open-spreadsheet').href = stats.spreadsheetUrl;
+          })
+          .getDatabaseStats();
+      } else {
+        document.getElementById('db-stat-archives').innerText = (appState.archives || []).length;
+        document.getElementById('db-stat-users').innerText = appState.usersList.length;
+      }
+    }
+
+    function loadAppSettings() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(settings) {
+            if (settings.appName) {
+              appState.appSettings = settings;
+              applyUIBranding();
+            }
+          })
+          .getAppSettings();
+      }
+    }
+
+    function applyUIBranding() {
+      const s = appState.appSettings;
+      if (s.appName) {
+        document.getElementById('sidebar-app-title').innerText = s.appName;
+        document.getElementById('ui-app-name').value = s.appName;
+      }
+      if (s.appSubtitle) {
+        document.getElementById('sidebar-app-subtitle').innerText = s.appSubtitle;
+        document.getElementById('ui-app-subtitle').value = s.appSubtitle;
+      }
+      if (s.headerTitle) {
+        document.getElementById('ui-header-title').value = s.headerTitle;
+      }
+    }
+
+    function handleSaveUISettings(event) {
+      event.preventDefault();
+      const payload = {
+        appName: document.getElementById('ui-app-name').value,
+        appSubtitle: document.getElementById('ui-app-subtitle').value,
+        headerTitle: document.getElementById('ui-header-title').value
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.success) {
+              Swal.fire('Berhasil', res.message, 'success');
+              appState.appSettings = payload;
+              applyUIBranding();
+            } else {
+              Swal.fire('Gagal', res.message, 'error');
+            }
+          })
+          .saveAppSettings(payload);
+      } else {
+        appState.appSettings = payload;
+        applyUIBranding();
+        Swal.fire('Berhasil', 'Pengaturan UI berhasil disimpan.', 'success');
+      }
+    }
+
+    function exportDataJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState.archives || [], null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `Backup_Arsip_Digital_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function triggerSetupDatabase() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            Swal.fire('Setup Selesai', res, 'success');
+            loadDatabaseStats();
+          })
+          .setupDatabase();
+      } else {
+        Swal.fire('Informasi', 'Fitur setup database berjalan otomatis di Google Apps Script.', 'info');
+      }
+    }
+  </script>
+</body>
+</html>
